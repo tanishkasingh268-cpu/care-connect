@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care Connect</title>
+<meta name="claude:search" content="Care Connect, an elderly assistance platform where older adults ask for small non-medical help such as groceries or errands, verified volunteers accept tasks, and linked caregivers approve each volunteer. It has four pages: Request Help, My Requests, Volunteer Tasks and Caregiver Console, with large accessible buttons, a demo role switcher and an AI helper that fills in a request from plain words. Similar to a community help board or neighbourhood volunteer app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, plain words, nothing small or fiddly.
+   IDEA: a neighbourhood help slip, the paper note an elder hands to a trusted helper.
+   PICTURE: the request form itself, big task tiles you can press with a thumb.
+   COLOUR and TYPE: white ground, coral for actions, sky fields, deep ink; Atkinson Hyperlegible (built for low vision).
+   LAYOUT: coral top band with role switcher, big tab row, one calm column of content. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161c);--ink:light-dark(#1d1b2e,#f3f1ea);--mute:light-dark(#545268,#b6b4c4);
+--coral:light-dark(#d9452c,#f0765f);--coralInk:light-dark(#ffffff,#1d1b2e);--sky:light-dark(#e3f1fb,#1f2a36);--line:light-dark(#cfd3dc,#3a3d4a);
+--card:light-dark(#ffffff,#1c1e26);--ok:light-dark(#1f6b45,#7fd1a6);--okbg:light-dark(#e2f4ea,#173226);--warn:light-dark(#8a5300,#ffc76b);--warnbg:light-dark(#fff2d8,#33280f);--blue:light-dark(#1d4fa8,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:19px}html.xl{font-size:23px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4vw,2.4rem)}h2{font-size:1.5rem;margin-bottom:.4em}h3{font-size:1.15rem}
+.top{background:var(--coral);color:var(--coralInk);padding:18px max(5vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;max-width:1100px;margin:auto}
+.brand{display:flex;gap:12px;align-items:center}.brand svg{flex:none}
+.brand p{margin:0;font-size:.85rem;opacity:.92}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who label{font-weight:700;font-size:.9rem}
+select,input,textarea{font:inherit;font-size:max(1rem,16px);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px;width:100%}
+.who select{width:auto;min-width:15em;border-color:transparent}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+main:focus{outline:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:18px auto 0}
+.tabs a{flex:none;color:var(--coralInk);text-decoration:none;font-weight:700;padding:14px 20px;border-radius:14px 14px 0 0;min-height:56px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:28px max(5vw,16px) 60px}
+.btn{font:inherit;font-weight:700;border:2px solid transparent;border-radius:14px;min-height:56px;padding:12px 22px;cursor:pointer;background:var(--sky);color:var(--ink)}
+.btn.big{min-height:72px;font-size:1.25rem;padding:16px 34px}
+.btn.primary{background:var(--coral);color:var(--coralInk)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.okb{background:var(--ok);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;border:0;padding:0;margin:0}
+.tile{position:relative}.tile input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.tile span{display:flex;flex-direction:column;gap:6px;border:3px solid var(--line);border-radius:18px;padding:16px;min-height:120px;background:var(--card)}
+.tile svg{width:40px;height:40px}
+.tile b{font-size:1.15rem}.tile small{color:var(--mute);font-size:.85rem}
+.tile input:checked+span{border-color:var(--coral);background:var(--sky);box-shadow:0 0 0 3px var(--coral) inset}
+.tile input:focus-visible+span{outline:4px solid var(--blue);outline-offset:3px}
+.field{display:grid;align-content:start;gap:8px;margin-top:22px}.field>label,.field>legend{font-weight:700;font-size:1.1rem}
+.hint{color:var(--mute);font-size:.88rem;margin:0}
+.err{color:var(--coral);font-weight:700;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 22px}
+.ai{background:var(--sky);border-radius:20px;padding:20px;margin-bottom:8px}
+.ai .tag{display:inline-block;font-size:.8rem;font-weight:700;border-radius:99px;padding:3px 12px;background:var(--card);margin-bottom:8px}
+.ai .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:14px}
+.card .head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:.9rem;margin:6px 0 0}
+.pill{display:inline-block;border-radius:99px;padding:4px 14px;font-weight:700;font-size:.85rem;white-space:nowrap;background:var(--sky)}
+.pill.open{background:var(--warnbg);color:var(--warn)}.pill.pending{background:var(--sky);color:var(--blue)}
+.pill.assigned{background:var(--okbg);color:var(--ok)}.pill.done{background:var(--line);color:var(--ink)}.pill.cancelled{background:transparent;border:2px solid var(--line);color:var(--mute)}
+.addr{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--okbg);color:var(--ink)}
+.addr.hidden{background:var(--sky);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.note{border-left:6px solid var(--coral);padding:12px 16px;background:var(--sky);border-radius:0 14px 14px 0;margin:16px 0}
+.banner{padding:14px 18px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-weight:700;margin-bottom:18px}
+.done-box{text-align:center;padding:36px 20px;border-radius:22px;background:var(--okbg)}
+.done-box svg{width:72px;height:72px}
+.steps{display:flex;gap:6px;margin-top:12px}.steps i{flex:1;height:8px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--coral)}
+.badge{font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--okbg);color:var(--ok);white-space:nowrap}.badge.no{background:var(--warnbg);color:var(--warn)}
+.empty{color:var(--mute);padding:24px;border:2px dashed var(--line);border-radius:18px;text-align:center;margin-top:14px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px 28px}
+.sizebtn{background:transparent;color:var(--coralInk);border:2px solid currentColor}
+footer{max-width:1100px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:.85rem}
+@media(max-width:600px){.who select{min-width:0;width:100%}.who{width:100%}.btn.big{width:100%}}
+@media(prefers-reduced-motion:no-preference){.card,.done-box{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand">
+      <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="currentColor" opacity=".18"/><path d="M14 29c4-1 7 1 9 3l5 0c2 0 2 3 0 3h-6m-8 2 8 3 13-5c2-1 1-4-1-3l-7 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 22c-3-3-8-1-6 3l6 5 6-5c2-4-3-6-6-3z" fill="currentColor"/></svg>
+      <div><h1>Care Connect</h1><p>Small everyday help, from verified volunteers, with your family watching over.</p></div>
+    </div>
+    <div class="who">
+      <label for="who">Using the app as</label>
+      <select id="who" aria-describedby="whoHint"><option>Loading people…</option></select>
+      <button class="btn sizebtn" id="size" aria-pressed="false">Larger text</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#request-help" data-v="request-help">Request Help</a>
+    <a href="#my-requests" data-v="my-requests">My Requests</a>
+    <a href="#volunteer-tasks" data-v="volunteer-tasks">Volunteer Tasks</a>
+    <a href="#caregiver-console" data-v="caregiver-console">Caregiver Console</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"><p>Loading Care Connect…</p></main>
+<footer><p id="whoHint">Demo mode: the switcher above lets you act as any sample person (elder, caregiver or volunteer). Your requests are saved in this browser, so each visitor gets their own copy of the demo. <button type="button" onclick="ccResetDemo()" style="font:inherit;text-decoration:underline;background:none;border:0;color:inherit;cursor:pointer;padding:0">Reset demo data</button>. For emergencies call 112.</p></footer>
+
+<script src="shim.js"></script>
+<script>
+{
+const TASKS=[
+ {k:'groceries',l:'Groceries',d:'Shopping from your list',i:'<path d="M6 10h28l-3 16H10z M10 26l-2 6h24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="13" cy="35" r="2.5" fill="currentColor"/><circle cx="28" cy="35" r="2.5" fill="currentColor"/>'},
+ {k:'errands',l:'Errands',d:'Bills, post office, bank queue',i:'<rect x="7" y="9" width="26" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 16h16M12 22h16M12 28h9" stroke="currentColor" stroke-width="3"/>'},
+ {k:'transport',l:'Ride or escort',d:'Walk or travel with you',i:'<path d="M6 26v-7l5-8h18l5 8v7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="12" cy="28" r="3.5" fill="currentColor"/><circle cx="28" cy="28" r="3.5" fill="currentColor"/>'},
+ {k:'companionship',l:'Company',d:'A visit, a chat, a walk',i:'<path d="M8 10h20v14H17l-6 5v-5H8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M30 16h3v12h-3v4l-5-4" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {k:'tech_help',l:'Phone or tech help',d:'Video calls, apps, TV',i:'<rect x="12" y="5" width="16" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="30" r="1.8" fill="currentColor"/>'},
+ {k:'home_chores',l:'Light chores',d:'Bulbs, gas booking, tidying',i:'<path d="M6 19 20 7l14 12M10 16v17h20V16" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>'}];
+const TL=Object.fromEntries(TASKS.map(t=>[t.k,t.l]));
+const AREAS=['Krishna Nagar','Civil Lines','Govind Nagar','Chhatikara','Masani','Vrindavan Road'];
+const ST={open:'Waiting for a volunteer',pending:'Volunteer found, caregiver to approve',assigned:'Volunteer confirmed',done:'Completed',cancelled:'Cancelled'};
+const STEP={open:1,pending:2,assigned:3,done:4,cancelled:0};
+const MEDICAL=/\b(injection|insulin|wound|dressing|chest pain|bleeding|unconscious|emergency|dose|dosage|nursing|catheter|stroke|fainted|can'?t breathe)\b/i;
+const ROLE={elder:'Older adult',caregiver:'Caregiver',volunteer:'Volunteer'};
+const HOME={elder:'request-help',caregiver:'caregiver-console',volunteer:'volunteer-tasks'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $=s=>document.querySelector(s);
+const S={profiles:{},care_links:{},requests:{},assignments:{}};
+const got=new Set();let db=null,dbState='loading',sample=null,meId=ls.get('cc.me')||'';
+let keepWho=false,form={task:'',area:'',when:'Today',details:'',address:'',story:''},formErr={},ai=null,justSent=null,busy=false,flash='';
+
+const me=()=>S.profiles[meId];
+const view=()=>{const h=location.hash.slice(1);return ['request-help','my-requests','volunteer-tasks','caregiver-console'].includes(h)?h:(me()?HOME[me().role]:'request-help')};
+const pname=id=>S.profiles[id]?.name||'Unknown person';
+const asgOf=rid=>S.assignments[rid];
+const linkedElders=cid=>Object.values(S.care_links).filter(l=>l.caregiver_id===cid&&l.approved).map(l=>l.elder_id);
+const caregiversOf=eid=>Object.values(S.care_links).filter(l=>l.elder_id===eid&&l.approved).map(l=>l.caregiver_id);
+const reqs=f=>Object.values(S.requests).filter(f).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+// Permission rule: private_address only for the elder, approved linked caregivers, and the volunteer whose assignment a caregiver approved.
+function canSeeAddress(r,p){if(!p)return false;
+ if(p.role==='elder')return r.elder_id===p.id;
+ if(p.role==='caregiver')return linkedElders(p.id).includes(r.elder_id);
+ if(p.role==='volunteer'){const a=asgOf(r.id);return !!(a&&a.volunteer_id===p.id&&a.approved_by)}
+ return false}
+const addrHtml=(r,p)=>canSeeAddress(r,p)?`<p class="addr"><b>Address:</b> ${esc(r.private_address)}</p>`:`<p class="addr hidden">Address hidden. It is shown only to the confirmed volunteer and the family caregiver.</p>`;
+const when=iso=>{if(!iso)return'';const d=new Date(iso);return d.toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
+const pill=s=>`<span class="pill ${esc(s)}">${esc(ST[s]||s)}</span>`;
+const steps=s=>s==='cancelled'?'':`<div class="steps" aria-hidden="true">${[1,2,3,4].map(n=>`<i class="${STEP[s]>=n?'on':''}"></i>`).join('')}</div>`;
+const gate=(role,what)=>`<h2>${what}</h2><div class="note"><p>This page is for <b>${ROLE[role]}s</b>. You are using the app as <b>${esc(me()?.name||'nobody yet')}</b>${me()?` (${ROLE[me().role]})`:''}.</p><p class="hint">Pick ${role==="elder"?"an":"a"} ${ROLE[role].toLowerCase()} in the “Using the app as” box at the top.</p></div>`;
+
+function renderWho(){const sel=$('#who');const ps=Object.values(S.profiles);
+ if(!ps.length){sel.innerHTML=`<option>${dbState==='ready'?'No people saved yet':'Loading people…'}</option>`;return}
+ if(!S.profiles[meId]){meId=ps.find(p=>p.role==='elder')?.id||ps[0].id}
+ sel.innerHTML=['elder','caregiver','volunteer'].map(r=>`<optgroup label="${ROLE[r]}s">${ps.filter(p=>p.role===r).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}"${p.id===meId?' selected':''}>${esc(p.name)}${r==='volunteer'?(p.verified?' (verified)':' (not verified)'):''}</option>`).join('')}</optgroup>`).join('')}
+
+function vRequest(){const p=me();if(!p||p.role!=='elder')return gate('elder','Request Help');
+ if(justSent){const r=S.requests[justSent];return `<div class="done-box" role="status"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--ok)"/><path d="m20 37 11 11 21-23" fill="none" stroke="var(--bg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Your request is sent</h2><p>${esc(TL[r?.task_type]||'Help')} in ${esc(r?.area||'')}. A verified volunteer will offer to help, and ${esc(caregiversOf(p.id).map(pname).join(' or ')||'your caregiver')} will approve them.</p><div class="acts" style="justify-content:center"><a class="btn big primary" href="#my-requests" style="text-decoration:none;display:inline-flex;align-items:center">See my requests</a><button class="btn big ghost" data-act="another">Ask for something else</button></div></div>`}
+ const err=k=>formErr[k]?`<p class="err" id="e-${k}">${esc(formErr[k])}</p>`:'';
+ const aiBox=sample&&ai?.src!=='mock'?`<span class="tag">AI helper · Claude</span>`:`<span class="tag">Offline helper · labelled mock, no AI</span>`;
+ return `<h2>What do you need help with, ${esc(p.name.split(' ')[0])}?</h2>
+ <section class="ai" aria-labelledby="aiH">${aiBox}<h3 id="aiH">Say it in your own words</h3><p class="hint">Type what you need, for example “I need milk, atta and bananas from the market near Krishna Nagar”. The helper fills in the form below for you to check.</p>
+ <label class="hint" for="story" style="display:block;margin-top:8px">Your words</label><textarea id="story" data-f="story" rows="2">${esc(form.story)}</textarea>
+ <div class="row"><button class="btn primary" data-act="ai"${busy?' disabled':''}>${busy?'Reading your words…':'Fill the form for me'}</button></div>
+ ${ai?`<div class="note" role="status"><p>${esc(ai.note)}</p>${ai.medical?'<p class="err">This sounds like medical help. Care Connect volunteers do not give medical care. Please call your doctor, or 112 in an emergency.</p>':''}<p class="hint">${ai.src==='ai'?'Suggested by Claude. Please check before sending.':'Suggested by the offline keyword helper (mock). Please check before sending.'}</p></div>`:''}</section>
+ <form id="reqForm" novalidate>
+ <fieldset class="field" style="border:0;padding:0;margin-top:26px"><legend>1. Kind of help</legend>${err('task')}<div class="tiles">${TASKS.map(t=>`<label class="tile"><input type="radio" name="task" value="${t.k}"${form.task===t.k?' checked':''}><span><svg viewBox="0 0 40 40" aria-hidden="true">${t.i}</svg><b>${t.l}</b><small>${t.d}</small></span></label>`).join('')}</div></fieldset>
+ <div class="grid2">
+ <div class="field"><label for="area">2. Your area</label>${err('area')}<select id="area" data-f="area"><option value="">Choose your area</option>${AREAS.map(a=>`<option${form.area===a?' selected':''}>${a}</option>`).join('')}</select><p class="hint">Volunteers see only your area until they are approved.</p></div>
+ <div class="field"><label for="when">3. When</label><select id="when" data-f="when">${['Today','Tomorrow','This week','Any time'].map(w=>`<option${form.when===w?' selected':''}>${w}</option>`).join('')}</select></div>
+ </div>
+ <div class="field"><label for="details">4. Details for the volunteer</label>${err('details')}<textarea id="details" data-f="details" placeholder="For example: 1 litre milk, 2 kg atta, 6 bananas">${esc(form.details)}</textarea></div>
+ <div class="field"><label for="address">5. Your address (kept private)</label>${err('address')}<textarea id="address" data-f="address" rows="2" placeholder="House number, street, landmark">${esc(form.address)}</textarea><p class="hint">Only your approved caregiver and the volunteer they confirm can see this.</p></div>
+ ${err('medical')}
+ <div class="acts"><button class="btn big primary" type="submit"${!db?' disabled':''}>Send my request</button></div>
+ </form>`}
+
+function reqCard(r,p,acts){const a=asgOf(r.id);
+ return `<article class="card"><div class="head"><h3>${esc(TL[r.task_type]||r.task_type)} · ${esc(r.area)}</h3>${pill(r.status)}</div>
+ <p class="meta"><span>For ${esc(pname(r.elder_id))}</span><span>${esc(r.when||'')}</span><span>Asked ${esc(when(r.created_at))}</span>${a?`<span>Volunteer: ${esc(pname(a.volunteer_id))}${a.approved_by?`, approved by ${esc(pname(a.approved_by))}`:''}</span>`:''}</p>
+ ${r.details?`<p style="margin:10px 0 0">${esc(r.details)}</p>`:''}${addrHtml(r,p)}${steps(r.status)}${acts?`<div class="acts">${acts}</div>`:''}</article>`}
+
+function vMine(){const p=me();if(!p||p.role!=='elder')return gate('elder','My Requests');
+ const pendLinks=Object.entries(S.care_links).filter(([,l])=>l.elder_id===p.id&&!l.approved);
+ const cg=caregiversOf(p.id);
+ const list=reqs(r=>r.elder_id===p.id);
+ return `<h2>My requests</h2><p class="hint">Caregivers watching over you: ${cg.length?esc(cg.map(pname).join(', ')):'none yet'}.</p>
+ ${pendLinks.map(([id,l])=>`<div class="note"><p><b>${esc(pname(l.caregiver_id))}</b> asks to be your caregiver. They would see your requests and address, and approve your volunteers.</p><div class="acts"><button class="btn okb" data-act="linkok" data-id="${esc(id)}">Yes, allow</button><button class="btn ghost" data-act="linkno" data-id="${esc(id)}">No</button></div></div>`).join('')}
+ ${list.length?list.map(r=>reqCard(r,p,['open','pending','assigned'].includes(r.status)?`${r.status==='assigned'?`<button class="btn okb" data-act="done" data-id="${esc(r.id)}">Mark as done</button>`:''}<button class="btn ghost" data-act="cancel" data-id="${esc(r.id)}">Cancel request</button>`:'')).join(''):`<div class="empty">You have not asked for help yet. <a href="#request-help">Request help</a></div>`}`}
+
+function vVolunteer(){const p=me();if(!p||p.role!=='volunteer')return gate('volunteer','Volunteer Tasks');
+ if(!p.verified)return `<h2>Volunteer tasks</h2><div class="banner" role="alert">Your volunteer profile is not verified yet, so you cannot see or accept tasks. Verification protects older adults; it is done by the Care Connect team after an ID check.</div>`;
+ const open=reqs(r=>r.status==='open');
+ const mine=reqs(r=>asgOf(r.id)?.volunteer_id===p.id&&r.status!=='cancelled');
+ return `<div class="split"><section><h2>Open requests near you</h2><p class="hint">You see the area only. The address appears after a caregiver approves you.</p>
+ ${open.length?open.map(r=>reqCard(r,p,`<button class="btn primary" data-act="accept" data-id="${esc(r.id)}">I can help</button>`)).join(''):'<div class="empty">No open requests right now.</div>'}</section>
+ <section><h2>My tasks</h2>${mine.length?mine.map(r=>reqCard(r,p,'')).join(''):'<div class="empty">You have not offered to help yet.</div>'}</section></div>`}
+
+function vCaregiver(){const p=me();if(!p||p.role!=='caregiver')return gate('caregiver','Caregiver Console');
+ const els=linkedElders(p.id);
+ const waiting=Object.values(S.care_links).filter(l=>l.caregiver_id===p.id&&!l.approved).map(l=>pname(l.elder_id));
+ const list=reqs(r=>els.includes(r.elder_id));
+ const toApprove=list.filter(r=>r.status==='pending'&&asgOf(r.id));
+ const vol=id=>{const v=S.profiles[id];return `${esc(pname(id))} <span class="badge${v?.verified?'':' no'}">${v?.verified?'Verified':'Not verified'}</span>`};
+ return `<h2>Caregiver console</h2><p class="hint">You watch over: ${els.length?esc(els.map(pname).join(', ')):'nobody yet'}.${waiting.length?` Waiting for ${esc(waiting.join(', '))} to accept your link.`:''}</p>
+ <h3 style="margin-top:22px">Volunteers to approve (${toApprove.length})</h3>
+ ${toApprove.length?toApprove.map(r=>{const a=asgOf(r.id);return reqCard(r,p,`<p style="flex-basis:100%;margin:0">Volunteer: ${vol(a.volunteer_id)}</p><button class="btn okb" data-act="approve" data-id="${esc(r.id)}"${S.profiles[a.volunteer_id]?.verified?'':' disabled'}>Approve volunteer</button><button class="btn ghost" data-act="decline" data-id="${esc(r.id)}">Decline</button>`)}).join(''):'<div class="empty">Nothing waiting for your approval.</div>'}
+ <h3 style="margin-top:28px">All requests</h3>
+ ${list.filter(r=>r.status!=='pending').map(r=>reqCard(r,p,'')).join('')||'<div class="empty">No requests yet.</div>'}`}
+
+function render(){renderWho();const v=view();
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ let h='';
+ if(dbState==='none')h+=`<div class="banner" role="alert">Saving is not available in this browser (storage is blocked). Try a normal, non-private window.</div>`;
+ else if(dbState==='slow')h+=`<div class="banner" role="alert">Still waiting for the database. Your requests will appear when it answers.</div>`;
+ if(flash)h+=`<div class="banner" role="alert">${esc(flash)}</div>`;
+ h+=({'request-help':vRequest,'my-requests':vMine,'volunteer-tasks':vVolunteer,'caregiver-console':vCaregiver})[v]();
+ const ae=document.activeElement?.id;$('#main').innerHTML=h;if(ae&&document.getElementById(ae)&&ae!=='who')document.getElementById(ae).focus()}
+
+function validate(){const e={};
+ if(!form.task)e.task='Please choose the kind of help.';
+ if(!form.area)e.area='Please choose your area.';
+ if(form.details.trim().length<3)e.details='Please write a few words for the volunteer.';
+ if(form.address.trim().length<8)e.address='Please write your full address so the volunteer can find you.';
+ if(MEDICAL.test(form.details+' '+form.story))e.medical='This sounds like medical care. Care Connect is for non-medical help only. Please call your doctor, or 112 in an emergency.';
+ return e}
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function save(fn){if(!db)return;try{flash='';await fn()}catch(e){flash='Could not save: '+(e?.message||'please try again.');render()}}
+
+async function submit(){formErr=validate();if(Object.keys(formErr).length){render();const f=formErr.medical?$('#e-medical'):$('.err');if(f){f.scrollIntoView({block:'center'});const n=f.parentElement.querySelector('input,select,textarea');n&&n.focus()}return}
+ const id=nid('r');const r={id,elder_id:meId,task_type:form.task,area:form.area,private_address:form.address.trim(),status:'open',details:form.details.trim(),when:form.when,created_at:new Date().toISOString()};
+ await save(async()=>{await db.doc('requests/'+id).set(r);S.requests[id]=r;justSent=id;ls.set('cc.addr.'+meId,r.private_address);form={task:'',area:form.area,when:'Today',details:'',address:r.private_address,story:''};ai=null;render();$('#main').focus()})}
+
+function mockParse(t){const s=t.toLowerCase();const has=w=>w.some(x=>s.includes(x));
+ const task=has(['milk','vegetable','grocer','atta','rice','fruit','banana','market','shop','sabzi','bread'])?'groceries':has(['bill','bank','post','pension','form','queue'])?'errands':has(['ride','hospital visit','temple','station','travel','take me','escort'])?'transport':has(['phone','whatsapp','video call','tv','app','mobile','computer'])?'tech_help':has(['bulb','gas','clean','fan','tidy','cylinder'])?'home_chores':has(['lonely','talk','chat','visit','walk','company'])?'companionship':null;
+ return {task_type:task,area:AREAS.find(a=>s.includes(a.toLowerCase()))||null,details:t.trim().slice(0,200),medical:MEDICAL.test(t),note:task?`I think you need help with ${TL[task].toLowerCase()}.`:'I could not tell the kind of help. Please pick one below.',src:'mock'}}
+
+async function runAI(){const t=form.story.trim();if(t.length<3){ai={note:'Please type a few words first.',src:'mock'};render();return}
+ busy=true;render();let out=null;
+ if(sample){try{const prompt=`You help an older adult in India fill in a request for small NON-MEDICAL help from a volunteer.
+Allowed task_type keys: ${TASKS.map(x=>x.k).join(', ')}. Allowed areas: ${AREAS.join(', ')}.
+Read their words and answer with ONLY a JSON object:
+{"task_type": one allowed key or null, "area": one allowed area exactly as written or null, "details": a short clear list for the volunteer, under 200 characters, without any street address, "medical": true if they need medical or nursing care or it sounds like an emergency, "note": one short warm sentence to the person, in simple English, saying what you filled in}
+Their words: """${t.replace(/"""/g,'"')}"""`;
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),60000);let v;try{v=await sample.json(prompt,{modelTier:'quick',signal:ac.signal})}finally{clearTimeout(tm)}
+  if(v&&typeof v==='object')out={task_type:TL[v.task_type]?v.task_type:null,area:AREAS.includes(v.area)?v.area:null,details:String(v.details||'').slice(0,240),medical:!!v.medical||MEDICAL.test(t),note:String(v.note||'I filled in the form for you.'),src:'ai'}}
+  catch(e){if(e?.code==='not_granted')sample=null}}
+ const mk=mockParse(t);if(!out)out=mk;else{out.task_type??=mk.task_type;out.area??=mk.area;if(!out.details)out.details=mk.details}
+ ai=out;if(out.task_type)form.task=out.task_type;if(out.area)form.area=out.area;if(out.details)form.details=out.details;busy=false;render()}
+
+document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(f){form[f]=e.target.value;if(formErr[f]){delete formErr[f];document.getElementById('e-'+f)?.remove()}}});
+document.addEventListener('change',e=>{if(e.target.name==='task'){form.task=e.target.value;delete formErr.task;document.getElementById('e-task')?.remove()}
+ if(e.target.id==='who'){meId=e.target.value;ls.set('cc.me',meId);justSent=null;ai=null;flash='';const a=ls.get('cc.addr.'+meId);form={task:'',area:'',when:'Today',details:'',address:a||'',story:''};formErr={};const nh='#'+(HOME[me()?.role]||'request-help');if(location.hash!==nh){keepWho=true;location.hash=nh}render()}});
+document.addEventListener('submit',e=>{if(e.target.id==='reqForm'){e.preventDefault();submit()}});
+$('#size').addEventListener('click',e=>{const on=document.documentElement.classList.toggle('xl');e.currentTarget.setAttribute('aria-pressed',on);ls.set('cc.xl',on?'1':'')});
+if(ls.get('cc.xl')){document.documentElement.classList.add('xl');$('#size').setAttribute('aria-pressed','true')}
+$('#main').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act,r=S.requests[id];
+ if(act==='ai')return runAI();
+ if(act==='another'){justSent=null;render();return}
+ b.disabled=true;
+ await save(async()=>{
+  if(act==='cancel'){await db.doc('requests/'+id).update({status:'cancelled'});if(asgOf(id))await db.doc('assignments/'+id).delete()}
+  if(act==='done')await db.doc('requests/'+id).update({status:'done'});
+  if(act==='linkok')await db.doc('care_links/'+id).update({approved:true});
+  if(act==='linkno')await db.doc('care_links/'+id).delete();
+  if(act==='accept'){const p=me();if(!p?.verified)throw new Error('Only verified volunteers can accept tasks.');if(r.status!=='open'||asgOf(id))throw new Error('Someone else has already offered to help.');
+   await db.doc('assignments/'+id).set({request_id:id,volunteer_id:p.id,approved_by:null,created_at:new Date().toISOString()});await db.doc('requests/'+id).update({status:'pending'})}
+  if(act==='approve'){const a=asgOf(id);if(!linkedElders(meId).includes(r.elder_id))throw new Error('Only a linked caregiver can approve.');if(!S.profiles[a?.volunteer_id]?.verified)throw new Error('This volunteer is not verified.');
+   await db.doc('assignments/'+id).update({approved_by:meId,approved_at:new Date().toISOString()});await db.doc('requests/'+id).update({status:'assigned'})}
+  if(act==='decline'){await db.doc('assignments/'+id).delete();await db.doc('requests/'+id).update({status:'open'})}
+ })});
+window.addEventListener('hashchange',()=>{justSent=justSent&&location.hash==='#request-help'?justSent:null;render();if(!keepWho)$('#main').focus();keepWho=false});
+render();
+
+(async()=>{const timer=setTimeout(()=>{if(!got.size){dbState='slow';render()}},10000);
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){clearTimeout(timer);dbState='none';render();return}
+ for(const c of Object.keys(S))db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.data().id||d.id}});S[c]=o;got.add(c);if(got.size===4){clearTimeout(timer);dbState='ready'}
+  if(c==='profiles'&&!form.address&&meId)form.address=ls.get('cc.addr.'+meId)||'';
+  if(!['story','details','address'].includes(document.activeElement?.id))render();else renderWho()},err=>{flash='Database error: '+(err?.message||'unknown');render()});
+})();
+(async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}if(view()==='request-help'&&!['story','details','address'].includes(document.activeElement?.id))render()})();
+}
+</script>
+</body>
+</html>
